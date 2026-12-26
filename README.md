@@ -144,6 +144,20 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 8. Wait 1–2 minutes until **Instance state** says **Running** and **Status check** says **2/2 checks passed** (or **3/3 checks passed**).
 9. Click on your instance (`Blog`) and copy the **Public IPv4 address** (for example: `13.234.56.78`).
 
+#### Quick Check: Required EC2 Ports (Security Group Inbound Rules)
+
+Before moving on, double-check that your instance's **Security Group** allows these inbound ports (**Instances → `Blog` → Security tab → click the Security Group link → Inbound rules**):
+
+| Type | Port | Source | Why it's needed |
+|------|------|--------|-----------------|
+| **SSH** | `22` | `0.0.0.0/0` *(or My IP)* | Lets you connect from Antigravity IDE PowerShell |
+| **HTTP** | `80` | `0.0.0.0/0` | Lets anyone open your blog at `http://<EC2_PUBLIC_IP>` |
+| **HTTPS** *(optional)* | `443` | `0.0.0.0/0` | Only needed if you add SSL later |
+
+> **Why don't we open Port `5000`?** Your backend runs privately on `127.0.0.1:5000`. **Nginx** receives traffic on Port `80` and forwards `/api/` requests to Port `5000` internally — this is cleaner and more secure.
+>
+> *(If you forgot to check HTTP during launch, click **Edit inbound rules → Add rule**, pick **HTTP**, Port **80**, Source **Anywhere-IPv4 (`0.0.0.0/0`)**, and click **Save rules**.)*
+
 > **Important:** Whenever you see `<EC2_PUBLIC_IP>` below, replace it with your actual Public IPv4 address (without `<` or `>`).
 
 ---
