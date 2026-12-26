@@ -3,12 +3,13 @@ node_modules/
 client/node_modules/
 server/node_modules/
 
-# Environment variables
+# Environment variables & private keys
 .env
 client/.env
 server/.env
 .env.local
 .env.*.local
+*.pem
 
 # Production build
 client/dist/

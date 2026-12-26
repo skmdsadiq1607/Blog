@@ -132,7 +132,7 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
      - Key pair name: `Blog`
      - Key pair type: **RSA**
      - Private key file format: **`.pem`**
-     - Click **Create key pair**. A file named `Blog.pem` will download to your computer. **Save it safely** (for example, inside `C:\Users\sadiq\Downloads\`).
+     - Click **Create key pair**. A file named `Blog.pem` will download to your computer. **Save it safely** inside `C:\Users\sadiq\OneDrive\Desktop\Blog\Blog.pem` *(already excluded by `.gitignore`, so it will never be pushed to GitHub)*.
    - **Network settings (Firewall / Security Group):**
      - Keep **Create security group** selected.
      - Check **Allow SSH traffic from** → leave as `Anywhere (0.0.0.0/0)` (or choose `My IP`).
@@ -164,7 +164,7 @@ You have **two options**. Option A is the easiest.
 - **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog` (or any folder)
 
 ```powershell
-ssh -i "C:\Users\sadiq\Downloads\Blog.pem" ubuntu@<EC2_PUBLIC_IP>
+ssh -i "C:\Users\sadiq\OneDrive\Desktop\Blog\Blog.pem" ubuntu@<EC2_PUBLIC_IP>
 ```
 1. When asked `Are you sure you want to continue connecting (yes/no)?`, type `yes` and press **Enter**.
 2. Once connected, your prompt changes to `ubuntu@ip-172-31-xx-xx:~$`. That means you are now inside your **EC2 Ubuntu Terminal** at path `/home/ubuntu`.
