@@ -123,16 +123,16 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 3. *(Optional)* In the top-right corner, select the AWS region closest to you (for example: `Asia Pacific (Mumbai) ap-south-1` or `US East (N. Virginia) us-east-1`).
 4. Click the orange **Launch instance** button.
 5. Fill in the form as follows:
-   - **Name:** `mern-blog`
+   - **Name:** `Blog`
    - **Application and OS Images (AMI):** Click **Ubuntu**, then keep the default **Ubuntu Server 24.04 LTS** (or 22.04 LTS) — make sure it says **Free tier eligible**.
    - **Architecture:** `64-bit (x86)`
    - **Instance type:** `t2.micro` or `t3.micro` (choose whichever says **Free tier eligible**).
    - **Key pair (login):**
      - Click **Create new key pair**.
-     - Key pair name: `mern-blog-key`
+     - Key pair name: `Blog`
      - Key pair type: **RSA**
      - Private key file format: **`.pem`**
-     - Click **Create key pair**. A file named `mern-blog-key.pem` will download to your computer. **Save it safely** (for example, inside `C:\Users\sadiq\Downloads\`).
+     - Click **Create key pair**. A file named `Blog.pem` will download to your computer. **Save it safely** (for example, inside `C:\Users\sadiq\Downloads\`).
    - **Network settings (Firewall / Security Group):**
      - Keep **Create security group** selected.
      - Check **Allow SSH traffic from** → leave as `Anywhere (0.0.0.0/0)` (or choose `My IP`).
@@ -142,7 +142,7 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 6. On the right side summary panel, click **Launch instance**.
 7. Click **View all instances**.
 8. Wait 1–2 minutes until **Instance state** says **Running** and **Status check** says **2/2 checks passed** (or **3/3 checks passed**).
-9. Click on your instance (`mern-blog`) and copy the **Public IPv4 address** (for example: `13.234.56.78`).
+9. Click on your instance (`Blog`) and copy the **Public IPv4 address** (for example: `13.234.56.78`).
 
 > **Important:** Whenever you see `<EC2_PUBLIC_IP>` below, replace it with your actual Public IPv4 address (without `<` or `>`).
 
@@ -153,7 +153,7 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 You have **two options**. Option A is the easiest.
 
 #### Option A: Connect right in your browser (Easiest!)
-1. In the AWS EC2 **Instances** list, select your `mern-blog` instance.
+1. In the AWS EC2 **Instances** list, select your `Blog` instance.
 2. Click the **Connect** button at the top.
 3. Stay on the **EC2 Instance Connect** tab.
 4. Click the orange **Connect** button.
@@ -164,7 +164,7 @@ You have **two options**. Option A is the easiest.
 - **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog` (or any folder)
 
 ```powershell
-ssh -i "C:\Users\sadiq\Downloads\mern-blog-key.pem" ubuntu@<EC2_PUBLIC_IP>
+ssh -i "C:\Users\sadiq\Downloads\Blog.pem" ubuntu@<EC2_PUBLIC_IP>
 ```
 1. When asked `Are you sure you want to continue connecting (yes/no)?`, type `yes` and press **Enter**.
 2. Once connected, your prompt changes to `ubuntu@ip-172-31-xx-xx:~$`. That means you are now inside your **EC2 Ubuntu Terminal** at path `/home/ubuntu`.
@@ -284,7 +284,7 @@ You should see `index.html` and an `assets` folder.
 
 ```bash
 cd /home/ubuntu/Blog/server
-pm2 start server.js --name mern-blog-api
+pm2 start server.js --name Blog
 pm2 status
 ```
 
@@ -296,7 +296,7 @@ Expected response:
 ```json
 {"status":"ok","message":"MERN Blog API is running"}
 ```
-*(If it doesn't say `status: ok`, run `pm2 logs mern-blog-api` to see the exact error.)*
+*(If it doesn't say `status: ok`, run `pm2 logs Blog` to see the exact error.)*
 
 **Make PM2 auto-start when EC2 reboots:**
 ```bash
@@ -314,11 +314,11 @@ PM2 will print a long command starting with `sudo env PATH=...`. **Copy and past
 
 1. Copy the Nginx config file from this repository:
    ```bash
-   sudo cp /home/ubuntu/Blog/nginx/blog.conf /etc/nginx/sites-available/mern-blog
+   sudo cp /home/ubuntu/Blog/nginx/blog.conf /etc/nginx/sites-available/Blog
    ```
 2. Enable it and remove the default Ubuntu welcome site:
    ```bash
-   sudo ln -sf /etc/nginx/sites-available/mern-blog /etc/nginx/sites-enabled/mern-blog
+   sudo ln -sf /etc/nginx/sites-available/Blog /etc/nginx/sites-enabled/Blog
    sudo rm -f /etc/nginx/sites-enabled/default
    ```
 3. Give Nginx permission to enter `/home/ubuntu` so it can serve your React files:
@@ -377,7 +377,7 @@ You should see the **BlueInk Blog** home page! Test:
    # Update backend
    cd /home/ubuntu/Blog/server
    npm install --omit=dev
-   pm2 restart mern-blog-api
+   pm2 restart Blog
 
    # Rebuild frontend
    cd /home/ubuntu/Blog/client
@@ -397,11 +397,11 @@ All commands below should be run in your **EC2 Ubuntu Terminal**.
 | Problem | How to Fix |
 |---------|------------|
 | **Browser says "Site can't be reached" / times out** | 1. Make sure you are using `http://` (not `https://`).<br>2. In AWS Console → EC2 → **Security** → your **Security Group**, verify **Inbound rules** has **HTTP (Port 80)** from `0.0.0.0/0`.<br>3. In EC2 Ubuntu Terminal, check Nginx: `sudo systemctl status nginx`. |
-| **502 Bad Gateway** | Your backend isn't running. Run `pm2 status` and `pm2 logs mern-blog-api`. Check `/home/ubuntu/Blog/server/.env` values (`MONGO_URI` and `JWT_SECRET`). |
+| **502 Bad Gateway** | Your backend isn't running. Run `pm2 status` and `pm2 logs Blog`. Check `/home/ubuntu/Blog/server/.env` values (`MONGO_URI` and `JWT_SECRET`). |
 | **500 Internal Server Error or blank white page** | Run `chmod o+x /home/ubuntu` and confirm `/home/ubuntu/Blog/client/dist/index.html` exists. Inspect logs: `sudo tail -n 30 /var/log/nginx/error.log`. |
-| **CORS error when logging in or creating posts** | Make sure `CLIENT_URL` in `/home/ubuntu/Blog/server/.env` matches `http://<EC2_PUBLIC_IP>` (no trailing slash), then run `pm2 restart mern-blog-api`. |
+| **CORS error when logging in or creating posts** | Make sure `CLIENT_URL` in `/home/ubuntu/Blog/server/.env` matches `http://<EC2_PUBLIC_IP>` (no trailing slash), then run `pm2 restart Blog`. |
 | **MongoDB connection failed** | In MongoDB Atlas → **Network Access**, make sure `0.0.0.0/0` (or your EC2 Public IP) is added and **Active**. Also check the username/password in `MONGO_URI`. |
-| **Need to restart or inspect backend** | `pm2 status` — check status<br>`pm2 logs mern-blog-api` — view live logs<br>`pm2 restart mern-blog-api` — restart after editing `.env` |
+| **Need to restart or inspect backend** | `pm2 status` — check status<br>`pm2 logs Blog` — view live logs<br>`pm2 restart Blog` — restart after editing `.env` |
 
 ---
 
