@@ -1,0 +1,213 @@
+================================================================================
+        BLUEINK BLOG — AWS EC2 UBUNTU DEPLOYMENT CHEAT SHEET
+================================================================================
+GitHub Repo : https://github.com/skmdsadiq1607/Blog.git
+Instance    : Blog
+Key Pair    : Blog.pem  (save in C:\Users\sadiq\Downloads\Blog.pem)
+PM2 Name    : Blog
+Nginx Site  : /etc/nginx/sites-available/Blog
+
+QUICK LEGEND:
+  [BROWSER]          = Chrome / Edge on your laptop
+  [WINDOWS TERMINAL] = CMD or PowerShell on your laptop
+  [EC2 TERMINAL]     = Black Ubuntu terminal (EC2 Instance Connect or SSH)
+
+Whenever you see <EC2_PUBLIC_IP>, replace it with ONLY the numbers.
+Example: http://13.234.56.78   (use http:// NOT https://)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+STEP 1: MONGODB ATLAS NETWORK ACCESS                          [BROWSER]
+--------------------------------------------------------------------------------
+1. Open https://cloud.mongodb.com and sign in.
+2. Go to Security -> Network Access -> + Add IP Address.
+3. Click "Allow Access from Anywhere" (0.0.0.0/0) -> Confirm.
+4. Wait until status shows Active.
+
+
+--------------------------------------------------------------------------------
+STEP 2: LAUNCH EC2 INSTANCE                                   [BROWSER]
+--------------------------------------------------------------------------------
+1. Open AWS Console -> Search "EC2" -> Click "Launch instance".
+2. Name              : Blog
+3. OS Image (AMI)    : Ubuntu Server 24.04 LTS (or 22.04 LTS) - Free tier
+4. Architecture      : 64-bit (x86)
+5. Instance type     : t2.micro or t3.micro (Free tier eligible)
+6. Key pair (login)  : Create new key pair
+                       - Name   : Blog
+                       - Type   : RSA
+                       - Format : .pem
+                       - Save downloaded Blog.pem to C:\Users\sadiq\Downloads\
+7. Network settings  : Keep "Create security group"
+                       [x] Allow SSH traffic from Anywhere (0.0.0.0/0)
+                       [x] Allow HTTP traffic from the internet  (Port 80!)
+8. Storage           : Leave default (8 GiB gp3)
+9. Click "Launch instance" -> "View all instances".
+10. Wait until Instance state = Running.
+11. Click "Blog" and copy your Public IPv4 address.
+
+
+--------------------------------------------------------------------------------
+STEP 3: CONNECT TO EC2                                        [BROWSER or SSH]
+--------------------------------------------------------------------------------
+Option A (EASIEST - No SSH setup needed):
+  In AWS EC2 -> Select "Blog" -> Click "Connect" -> EC2 Instance Connect
+  -> Click "Connect". A black Ubuntu terminal opens in your browser.
+
+Option B (Windows PowerShell):
+  [WINDOWS TERMINAL] Path: any folder
+  ssh -i "C:\Users\sadiq\Downloads\Blog.pem" ubuntu@<EC2_PUBLIC_IP>
+
+  (Type "yes" and press Enter when prompted.)
+
+>>> FROM STEP 4 TO STEP 10, RUN EVERY COMMAND IN [EC2 TERMINAL] <<<
+
+
+--------------------------------------------------------------------------------
+STEP 4: INSTALL GIT, NODE.JS 20, PM2, NGINX                   [EC2 TERMINAL]
+Path: /home/ubuntu
+--------------------------------------------------------------------------------
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y git curl nginx
+
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+
+node -v
+npm -v
+
+sudo npm install -g pm2
+pm2 -v
+
+
+--------------------------------------------------------------------------------
+STEP 5: CLONE GITHUB REPO                                     [EC2 TERMINAL]
+Path: /home/ubuntu
+--------------------------------------------------------------------------------
+cd /home/ubuntu
+git clone https://github.com/skmdsadiq1607/Blog.git
+cd /home/ubuntu/Blog
+ls
+
+
+--------------------------------------------------------------------------------
+STEP 6: INSTALL BACKEND & FRONTEND DEPENDENCIES               [EC2 TERMINAL]
+--------------------------------------------------------------------------------
+cd /home/ubuntu/Blog/server
+npm install --omit=dev
+
+cd /home/ubuntu/Blog/client
+npm install
+
+
+--------------------------------------------------------------------------------
+STEP 7: CREATE BACKEND .env FILE                              [EC2 TERMINAL]
+Path: /home/ubuntu/Blog/server
+--------------------------------------------------------------------------------
+# First generate a random JWT_SECRET (copy the printed text):
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+
+# Now create and open .env:
+cd /home/ubuntu/Blog/server
+nano .env
+
+# Paste this inside nano (replace <username>, <password>, <JWT_SECRET>, <EC2_PUBLIC_IP>):
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@blog.ilrbal0.mongodb.net/mern_blog?retryWrites=true&w=majority
+JWT_SECRET=<paste_your_generated_random_secret_here>
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://<EC2_PUBLIC_IP>
+
+# Save and exit nano:
+#   Ctrl + O  ->  Enter  ->  Ctrl + X
+
+
+--------------------------------------------------------------------------------
+STEP 8: BUILD REACT FRONTEND                                  [EC2 TERMINAL]
+Path: /home/ubuntu/Blog/client
+--------------------------------------------------------------------------------
+cd /home/ubuntu/Blog/client
+npm run build
+ls /home/ubuntu/Blog/client/dist
+
+
+--------------------------------------------------------------------------------
+STEP 9: START BACKEND WITH PM2                                [EC2 TERMINAL]
+Path: /home/ubuntu/Blog/server
+--------------------------------------------------------------------------------
+cd /home/ubuntu/Blog/server
+pm2 start server.js --name Blog
+pm2 status
+
+# Verify backend is running:
+curl http://127.0.0.1:5000/api/health
+# Expected: {"status":"ok","message":"MERN Blog API is running"}
+
+# Auto-start PM2 on server reboot:
+pm2 save
+pm2 startup
+# (Copy and run the "sudo env PATH=..." command that PM2 prints!)
+
+
+--------------------------------------------------------------------------------
+STEP 10: CONFIGURE NGINX                                      [EC2 TERMINAL]
+Path: any path
+--------------------------------------------------------------------------------
+sudo cp /home/ubuntu/Blog/nginx/blog.conf /etc/nginx/sites-available/Blog
+sudo ln -sf /etc/nginx/sites-available/Blog /etc/nginx/sites-enabled/Blog
+sudo rm -f /etc/nginx/sites-enabled/default
+chmod o+x /home/ubuntu
+
+sudo nginx -t
+# Expected: syntax is ok / test is successful
+
+sudo systemctl restart nginx
+sudo systemctl enable nginx
+
+
+--------------------------------------------------------------------------------
+STEP 11: OPEN YOUR LIVE BLOG                                  [BROWSER]
+--------------------------------------------------------------------------------
+Website : http://<EC2_PUBLIC_IP>
+API     : http://<EC2_PUBLIC_IP>/api/health
+
+(Remember: use http:// NOT https://)
+
+
+--------------------------------------------------------------------------------
+HOW TO UPDATE THE APP LATER
+--------------------------------------------------------------------------------
+1. [WINDOWS TERMINAL] Path: C:\Users\sadiq\OneDrive\Desktop\Blog
+   cd C:\Users\sadiq\OneDrive\Desktop\Blog
+   git add .
+   git commit -m "Describe your update"
+   git push origin main
+
+2. [EC2 TERMINAL] Path: /home/ubuntu/Blog
+   cd /home/ubuntu/Blog
+   git pull origin main
+   cd /home/ubuntu/Blog/server && npm install --omit=dev && pm2 restart Blog
+   cd /home/ubuntu/Blog/client && npm install && npm run build
+   sudo systemctl reload nginx
+
+
+--------------------------------------------------------------------------------
+USEFUL DEBUG COMMANDS                                         [EC2 TERMINAL]
+--------------------------------------------------------------------------------
+pm2 status
+pm2 logs Blog
+pm2 restart Blog
+sudo systemctl status nginx
+sudo tail -n 30 /var/log/nginx/error.log
+cat /home/ubuntu/Blog/server/.env
+
+COMMON FIXES:
+- Site can't be reached : Use http:// (not https://), open Port 80 in Security Group.
+- 502 Bad Gateway       : Run "pm2 logs Blog" and check server/.env.
+- Blank page / 500      : Run "chmod o+x /home/ubuntu" and check client/dist exists.
+- CORS error            : Match CLIENT_URL=http://<EC2_PUBLIC_IP> (no trailing /)
+                          then run "pm2 restart Blog".
+- EC2 IP changed        : If you Stop & Start EC2, update CLIENT_URL in server/.env
+                          and run "pm2 restart Blog".
+================================================================================
