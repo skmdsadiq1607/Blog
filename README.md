@@ -6,7 +6,7 @@ A simple, responsive, and production-ready **Blog Web Application** built with t
 
 > **Quick legend for this guide:**
 > - **Local Terminal (Your Laptop):** Windows Command Prompt (`cmd`) or PowerShell inside `C:\Users\sadiq\OneDrive\Desktop\Blog`
-> - **EC2 Ubuntu Terminal (AWS Server):** The black Ubuntu terminal opened via **EC2 Instance Connect** or **SSH**
+> - **EC2 Ubuntu Terminal (AWS Server):** The Ubuntu terminal inside Windows PowerShell after connecting via **SSH**
 
 ---
 
@@ -148,28 +148,25 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 
 ---
 
-### Step 3: Connect to Your EC2 Instance
+### Step 3: Connect to Your EC2 Instance (Using Windows PowerShell)
 
-You have **two options**. Option A is the easiest.
-
-#### Option A: Connect right in your browser (Easiest!)
-1. In the AWS EC2 **Instances** list, select your `Blog` instance.
-2. Click the **Connect** button at the top.
-3. Stay on the **EC2 Instance Connect** tab.
-4. Click the orange **Connect** button.
-5. A black terminal window opens in your browser. You are now inside your **EC2 Ubuntu Terminal** at path `/home/ubuntu`.
-
-#### Option B: Connect from Windows PowerShell (SSH)
 - **Where:** Local Windows PowerShell (on your laptop)
-- **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog` (or any folder)
+- **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog`
 
 ```powershell
+cd C:\Users\sadiq\OneDrive\Desktop\Blog
 ssh -i "C:\Users\sadiq\OneDrive\Desktop\Blog\Blog.pem" ubuntu@<EC2_PUBLIC_IP>
 ```
 1. When asked `Are you sure you want to continue connecting (yes/no)?`, type `yes` and press **Enter**.
-2. Once connected, your prompt changes to `ubuntu@ip-172-31-xx-xx:~$`. That means you are now inside your **EC2 Ubuntu Terminal** at path `/home/ubuntu`.
+2. Once connected, your prompt changes from `PS C:\...>` to `ubuntu@ip-172-31-xx-xx:~$`. That means you are now inside your **EC2 Ubuntu Terminal** at path `/home/ubuntu`.
 
-> **From Step 4 to Step 10, run EVERY command inside the EC2 Ubuntu Terminal — NOT your Windows laptop!**
+*(If PowerShell shows `WARNING: UNPROTECTED PRIVATE KEY FILE` / `Permissions are too open`, run these 2 lines in **Local Windows PowerShell** first, then retry the `ssh` command:)*
+```powershell
+icacls "C:\Users\sadiq\OneDrive\Desktop\Blog\Blog.pem" /inheritance:r
+icacls "C:\Users\sadiq\OneDrive\Desktop\Blog\Blog.pem" /grant:r "$($env:USERNAME):(R)"
+```
+
+> **From Step 4 to Step 10, run EVERY command inside the EC2 Ubuntu Terminal (`ubuntu@ip-...:~$`) — NOT your Windows PowerShell!**
 
 ---
 
