@@ -5,8 +5,8 @@ A simple, responsive, and production-ready **Blog Web Application** built with t
 **GitHub Repository:** https://github.com/skmdsadiq1607/Blog.git
 
 > **Quick legend for this guide:**
-> - **Local Terminal (VS Code on Your Laptop):** Open the `Blog` folder in VS Code, press ``Ctrl + ` `` (or **Terminal → New Terminal**). PowerShell opens automatically at `C:\Users\sadiq\OneDrive\Desktop\Blog`.
-> - **EC2 Ubuntu Terminal (AWS Server):** The Ubuntu terminal inside that same VS Code PowerShell tab after connecting via **SSH** (prompt changes to `ubuntu@ip-...:~$`).
+> - **Local Terminal (Antigravity IDE on Your Laptop):** Open the `Blog` folder in Antigravity IDE, press ``Ctrl + ` `` (or **Terminal → New Terminal**). PowerShell opens automatically at `C:\Users\sadiq\OneDrive\Desktop\Blog`.
+> - **EC2 Ubuntu Terminal (AWS Server):** The Ubuntu terminal inside that same Antigravity IDE PowerShell tab after connecting via **SSH** (prompt changes to `ubuntu@ip-...:~$`).
 
 ---
 
@@ -73,7 +73,7 @@ npm run dev
 The backend API will run at `http://localhost:5000`. Verify at `http://localhost:5000/api/health`.
 
 ### Terminal 2 — Start the Frontend
-Keep Terminal 1 running, and click the **`+`** button in the VS Code terminal panel to open a **second** terminal:
+Keep Terminal 1 running, and click the **`+`** button in the Antigravity IDE terminal panel to open a **second** terminal:
 - **Where:** Local Windows Terminal (CMD or PowerShell)
 - **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog\client`
 
@@ -148,9 +148,9 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 
 ---
 
-### Step 3: Connect to Your EC2 Instance (Using VS Code PowerShell Terminal)
+### Step 3: Connect to Your EC2 Instance (Using Antigravity IDE PowerShell Terminal)
 
-- **Where:** Local Windows PowerShell in **VS Code** (press ``Ctrl + ` ``)
+- **Where:** Local Windows PowerShell in **Antigravity IDE** (press ``Ctrl + ` ``)
 - **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog`
 
 ```powershell
