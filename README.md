@@ -4,6 +4,10 @@ A simple, responsive, and production-ready **Blog Web Application** built with t
 
 **GitHub Repository:** https://github.com/skmdsadiq1607/Blog.git
 
+> **Quick legend for this guide:**
+> - **Local Terminal (Your Laptop):** Windows Command Prompt (`cmd`) or PowerShell inside `C:\Users\sadiq\OneDrive\Desktop\Blog`
+> - **EC2 Ubuntu Terminal (AWS Server):** The black Ubuntu terminal opened via **EC2 Instance Connect** or **SSH**
+
 ---
 
 ## Features
@@ -51,32 +55,46 @@ Blog/
 
 ---
 
-## Run the Project Locally
+## Run the Project Locally (On Your Windows Laptop)
 
 Make sure you have **Node.js (v18+)** and **npm** installed.
 
-1. **Install backend dependencies:**
-   ```bash
-   cd server
-   npm install
-   ```
-2. **Create `server/.env`** by copying `server/.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-   Fill in your `MONGO_URI` (from MongoDB Atlas) and a strong `JWT_SECRET`.
-3. **Start the backend:**
-   ```bash
-   npm run dev
-   ```
-   The API runs on `http://localhost:5000`. Check `http://localhost:5000/api/health`.
-4. **In a second terminal, install and start the frontend:**
-   ```bash
-   cd client
-   npm install
-   npm run dev
-   ```
-   Open `http://localhost:5173` in your browser. Vite automatically proxies `/api` requests to `http://localhost:5000`.
+### Terminal 1 — Start the Backend
+- **Where:** Local Windows Terminal (CMD or PowerShell)
+- **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog\server`
+
+```cmd
+cd C:\Users\sadiq\OneDrive\Desktop\Blog\server
+npm install
+npm run dev
+```
+*(If `server\.env` does not exist yet, copy `server\.env.example` to `server\.env` and add your `MONGO_URI` and `JWT_SECRET`.)*
+
+The backend API will run at `http://localhost:5000`. Verify at `http://localhost:5000/api/health`.
+
+### Terminal 2 — Start the Frontend
+Keep Terminal 1 running, and open a **second** terminal window:
+- **Where:** Local Windows Terminal (CMD or PowerShell)
+- **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog\client`
+
+```cmd
+cd C:\Users\sadiq\OneDrive\Desktop\Blog\client
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser. Vite automatically proxies `/api` requests to `http://localhost:5000`.
+
+### Pushing Local Changes to GitHub (Whenever you edit code)
+- **Where:** Local Windows Terminal (CMD or PowerShell)
+- **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog`
+
+```cmd
+cd C:\Users\sadiq\OneDrive\Desktop\Blog
+git add .
+git commit -m "Describe your change"
+git push origin main
+```
 
 ---
 
@@ -84,7 +102,7 @@ Make sure you have **Node.js (v18+)** and **npm** installed.
 
 Follow these steps in exact order. No prior AWS experience needed.
 
-### Step 1: Allow EC2 to Connect to MongoDB Atlas
+### Step 1: Allow EC2 to Connect to MongoDB Atlas (In Your Browser)
 
 Before starting the app on EC2, make sure MongoDB Atlas allows incoming connections from your EC2 server:
 
@@ -96,11 +114,9 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
    - *Tip for better security later:* Once your EC2 instance is created in Step 2, you can replace `0.0.0.0/0` with your EC2 instance's **Public IPv4 address**.
 6. Wait ~30 seconds until the status shows **Active**.
 
-*(Make sure you also have your MongoDB connection string ready.)*
-
 ---
 
-### Step 2: Launch an EC2 Instance in AWS
+### Step 2: Launch an EC2 Instance in AWS (In Your Browser)
 
 1. Log in to the [AWS Management Console](https://console.aws.amazon.com/).
 2. In the top search bar, type **EC2** and open it.
@@ -116,7 +132,7 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
      - Key pair name: `mern-blog-key`
      - Key pair type: **RSA**
      - Private key file format: **`.pem`**
-     - Click **Create key pair**. A file named `mern-blog-key.pem` will download to your computer. **Save it safely** (for example, inside `C:\Users\<YourName>\Downloads\`).
+     - Click **Create key pair**. A file named `mern-blog-key.pem` will download to your computer. **Save it safely** (for example, inside `C:\Users\sadiq\Downloads\`).
    - **Network settings (Firewall / Security Group):**
      - Keep **Create security group** selected.
      - Check **Allow SSH traffic from** → leave as `Anywhere (0.0.0.0/0)` (or choose `My IP`).
@@ -126,7 +142,7 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 6. On the right side summary panel, click **Launch instance**.
 7. Click **View all instances**.
 8. Wait 1–2 minutes until **Instance state** says **Running** and **Status check** says **2/2 checks passed** (or **3/3 checks passed**).
-9. Click on your instance (`mern-blog`) and copy the **Public IPv4 address** (for example: `13.234.56.78`). You will use this in the next steps.
+9. Click on your instance (`mern-blog`) and copy the **Public IPv4 address** (for example: `13.234.56.78`).
 
 > **Important:** Whenever you see `<EC2_PUBLIC_IP>` below, replace it with your actual Public IPv4 address (without `<` or `>`).
 
@@ -134,31 +150,35 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 
 ### Step 3: Connect to Your EC2 Instance
 
-You have **two easy options**. Option A is the fastest if you are completely new.
+You have **two options**. Option A is the easiest.
 
 #### Option A: Connect right in your browser (Easiest!)
 1. In the AWS EC2 **Instances** list, select your `mern-blog` instance.
 2. Click the **Connect** button at the top.
 3. Stay on the **EC2 Instance Connect** tab.
 4. Click the orange **Connect** button.
-5. A black terminal window will open in your browser. You are now inside your Ubuntu server!
+5. A black terminal window opens in your browser. You are now inside your **EC2 Ubuntu Terminal** at path `/home/ubuntu`.
 
 #### Option B: Connect from Windows PowerShell (SSH)
-1. Open **PowerShell** on your Windows computer.
-2. Run (replace `<EC2_PUBLIC_IP>` with your instance's Public IP):
-   ```powershell
-   ssh -i "$env:USERPROFILE\Downloads\mern-blog-key.pem" ubuntu@<EC2_PUBLIC_IP>
-   ```
-3. When asked `Are you sure you want to continue connecting (yes/no)?`, type `yes` and press **Enter**.
-4. You should now see a prompt like `ubuntu@ip-172-31-xx-xx:~$`.
+- **Where:** Local Windows PowerShell (on your laptop)
+- **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog` (or any folder)
+
+```powershell
+ssh -i "C:\Users\sadiq\Downloads\mern-blog-key.pem" ubuntu@<EC2_PUBLIC_IP>
+```
+1. When asked `Are you sure you want to continue connecting (yes/no)?`, type `yes` and press **Enter**.
+2. Once connected, your prompt changes to `ubuntu@ip-172-31-xx-xx:~$`. That means you are now inside your **EC2 Ubuntu Terminal** at path `/home/ubuntu`.
+
+> **From Step 4 to Step 10, run EVERY command inside the EC2 Ubuntu Terminal — NOT your Windows laptop!**
 
 ---
 
 ### Step 4: Update Ubuntu and Install Git, Node.js, PM2, and Nginx
 
-Copy and paste these commands into the EC2 terminal **one block at a time**.
+- **Where:** EC2 Ubuntu Terminal
+- **Path:** `/home/ubuntu` (any path works)
 
-1. **Update Ubuntu system packages:**
+1. **Update Ubuntu system packages and install Git, curl, Nginx:**
    ```bash
    sudo apt update && sudo apt upgrade -y
    sudo apt install -y git curl nginx
@@ -168,7 +188,7 @@ Copy and paste these commands into the EC2 terminal **one block at a time**.
    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
    sudo apt install -y nodejs
    ```
-3. **Verify Node.js and npm are installed:**
+3. **Verify Node.js and npm:**
    ```bash
    node -v
    npm -v
@@ -184,14 +204,13 @@ Copy and paste these commands into the EC2 terminal **one block at a time**.
 
 ### Step 5: Clone Your GitHub Repository
 
+- **Where:** EC2 Ubuntu Terminal
+- **Path:** `/home/ubuntu`
+
 ```bash
 cd /home/ubuntu
 git clone https://github.com/skmdsadiq1607/Blog.git
-cd Blog
-```
-
-Check the folders exist:
-```bash
+cd /home/ubuntu/Blog
 ls
 ```
 You should see: `README.md  client  nginx  server`
@@ -199,6 +218,9 @@ You should see: `README.md  client  nginx  server`
 ---
 
 ### Step 6: Install Backend & Frontend Dependencies
+
+- **Where:** EC2 Ubuntu Terminal
+- **Path:** `/home/ubuntu/Blog/server` (then `/home/ubuntu/Blog/client`)
 
 1. **Install backend packages:**
    ```bash
@@ -215,7 +237,10 @@ You should see: `README.md  client  nginx  server`
 
 ### Step 7: Create the Backend `.env` File
 
-1. Go to the `server` folder and create `.env`:
+- **Where:** EC2 Ubuntu Terminal
+- **Path:** `/home/ubuntu/Blog/server`
+
+1. Go to the `server` folder and open `nano`:
    ```bash
    cd /home/ubuntu/Blog/server
    nano .env
@@ -228,7 +253,7 @@ You should see: `README.md  client  nginx  server`
    JWT_EXPIRES_IN=7d
    CLIENT_URL=http://<EC2_PUBLIC_IP>
    ```
-   *(Tip: You can generate a random `JWT_SECRET` right inside EC2 by running `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.)*
+   *(Tip: To generate a random `JWT_SECRET` in the EC2 Ubuntu Terminal, run: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)*
 3. **Save and exit `nano`:**
    - Press `Ctrl + O`
    - Press `Enter`
@@ -240,13 +265,12 @@ You should see: `README.md  client  nginx  server`
 
 ### Step 8: Build the React Frontend
 
+- **Where:** EC2 Ubuntu Terminal
+- **Path:** `/home/ubuntu/Blog/client`
+
 ```bash
 cd /home/ubuntu/Blog/client
 npm run build
-```
-
-When it finishes, verify the `dist` folder was created:
-```bash
 ls /home/ubuntu/Blog/client/dist
 ```
 You should see `index.html` and an `assets` folder.
@@ -255,13 +279,12 @@ You should see `index.html` and an `assets` folder.
 
 ### Step 9: Start the Backend with PM2
 
+- **Where:** EC2 Ubuntu Terminal
+- **Path:** `/home/ubuntu/Blog/server`
+
 ```bash
 cd /home/ubuntu/Blog/server
 pm2 start server.js --name mern-blog-api
-```
-
-Check that it is **online**:
-```bash
 pm2 status
 ```
 
@@ -273,7 +296,6 @@ Expected response:
 ```json
 {"status":"ok","message":"MERN Blog API is running"}
 ```
-
 *(If it doesn't say `status: ok`, run `pm2 logs mern-blog-api` to see the exact error.)*
 
 **Make PM2 auto-start when EC2 reboots:**
@@ -281,11 +303,14 @@ Expected response:
 pm2 save
 pm2 startup
 ```
-PM2 will print a long command starting with `sudo env PATH=...`. **Copy and paste that exact command into the terminal and press Enter.**
+PM2 will print a long command starting with `sudo env PATH=...`. **Copy and paste that exact command into the EC2 Ubuntu Terminal and press Enter.**
 
 ---
 
 ### Step 10: Configure Nginx
+
+- **Where:** EC2 Ubuntu Terminal
+- **Path:** Any path (we use full paths below)
 
 1. Copy the Nginx config file from this repository:
    ```bash
@@ -313,9 +338,9 @@ PM2 will print a long command starting with `sudo env PATH=...`. **Copy and past
 
 ---
 
-### Step 11: Open Your Live Blog!
+### Step 11: Open Your Live Blog (In Your Browser)
 
-Open a web browser and go to:
+Open a web browser on your laptop or phone and go to:
 
 ```text
 http://<EC2_PUBLIC_IP>
@@ -332,40 +357,51 @@ You should see the **BlueInk Blog** home page! Test:
 
 ---
 
-## How to Update the App Later (After Pushing New Changes)
+## How to Update the App Later (After Editing Code on Your Laptop)
 
-Whenever you push new changes to GitHub from your laptop, SSH into EC2 and run:
+1. **First, push from your Local Windows Terminal**
+   - **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog`
+   ```cmd
+   cd C:\Users\sadiq\OneDrive\Desktop\Blog
+   git add .
+   git commit -m "Describe your update"
+   git push origin main
+   ```
 
-```bash
-cd /home/ubuntu/Blog
-git pull origin main
+2. **Then, pull and rebuild in your EC2 Ubuntu Terminal**
+   - **Path:** `/home/ubuntu/Blog`
+   ```bash
+   cd /home/ubuntu/Blog
+   git pull origin main
 
-# Update backend
-cd server
-npm install --omit=dev
-pm2 restart mern-blog-api
+   # Update backend
+   cd /home/ubuntu/Blog/server
+   npm install --omit=dev
+   pm2 restart mern-blog-api
 
-# Rebuild frontend
-cd ../client
-npm install
-npm run build
+   # Rebuild frontend
+   cd /home/ubuntu/Blog/client
+   npm install
+   npm run build
 
-# Reload Nginx (only needed if nginx/blog.conf changed)
-sudo systemctl reload nginx
-```
+   # Reload Nginx (only needed if nginx/blog.conf changed)
+   sudo systemctl reload nginx
+   ```
 
 ---
 
 ## Troubleshooting (Common Beginner Issues)
 
+All commands below should be run in your **EC2 Ubuntu Terminal**.
+
 | Problem | How to Fix |
 |---------|------------|
-| **Browser says "Site can't be reached" / times out** | 1. Make sure you are using `http://` (not `https://`).<br>2. In AWS Console → EC2 → **Security** → your **Security Group**, verify **Inbound rules** has **HTTP (Port 80)** from `0.0.0.0/0`.<br>3. On EC2, check Nginx is running: `sudo systemctl status nginx`. |
-| **502 Bad Gateway** | Your backend isn't running. Run `pm2 status` and `pm2 logs mern-blog-api`. Check your `server/.env` values (`MONGO_URI` and `JWT_SECRET`). |
-| **500 Internal Server Error or blank white page** | Check `chmod o+x /home/ubuntu` was run, and confirm `/home/ubuntu/Blog/client/dist/index.html` exists. Inspect logs with `sudo tail -n 30 /var/log/nginx/error.log`. |
-| **CORS error when logging in or creating posts** | Make sure `CLIENT_URL` in `server/.env` matches `http://<EC2_PUBLIC_IP>` (no trailing slash), then run `pm2 restart mern-blog-api`. |
+| **Browser says "Site can't be reached" / times out** | 1. Make sure you are using `http://` (not `https://`).<br>2. In AWS Console → EC2 → **Security** → your **Security Group**, verify **Inbound rules** has **HTTP (Port 80)** from `0.0.0.0/0`.<br>3. In EC2 Ubuntu Terminal, check Nginx: `sudo systemctl status nginx`. |
+| **502 Bad Gateway** | Your backend isn't running. Run `pm2 status` and `pm2 logs mern-blog-api`. Check `/home/ubuntu/Blog/server/.env` values (`MONGO_URI` and `JWT_SECRET`). |
+| **500 Internal Server Error or blank white page** | Run `chmod o+x /home/ubuntu` and confirm `/home/ubuntu/Blog/client/dist/index.html` exists. Inspect logs: `sudo tail -n 30 /var/log/nginx/error.log`. |
+| **CORS error when logging in or creating posts** | Make sure `CLIENT_URL` in `/home/ubuntu/Blog/server/.env` matches `http://<EC2_PUBLIC_IP>` (no trailing slash), then run `pm2 restart mern-blog-api`. |
 | **MongoDB connection failed** | In MongoDB Atlas → **Network Access**, make sure `0.0.0.0/0` (or your EC2 Public IP) is added and **Active**. Also check the username/password in `MONGO_URI`. |
-| **Cannot stop or check backend** | Useful PM2 commands:<br>`pm2 status` — check status<br>`pm2 logs mern-blog-api` — view live logs<br>`pm2 restart mern-blog-api` — restart after editing `.env` |
+| **Need to restart or inspect backend** | `pm2 status` — check status<br>`pm2 logs mern-blog-api` — view live logs<br>`pm2 restart mern-blog-api` — restart after editing `.env` |
 
 ---
 
