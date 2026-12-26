@@ -8,6 +8,31 @@ A simple, responsive, and production-ready **Blog Web Application** built with t
 > - **Local Terminal (Antigravity IDE on Your Laptop):** Open the `Blog` folder in Antigravity IDE, press ``Ctrl + ` `` (or **Terminal → New Terminal**). PowerShell opens automatically at `C:\Users\sadiq\OneDrive\Desktop\Blog`.
 > - **EC2 Ubuntu Terminal (AWS Server):** The Ubuntu terminal inside that same Antigravity IDE PowerShell tab after connecting via **SSH** (prompt changes to `ubuntu@ip-...:~$`).
 
+### Full Forms (Quick Reference)
+
+| Short Form | Full Form | What it means in simple words |
+|------------|-----------|-------------------------------|
+| **MERN** | MongoDB, Express.js, React.js, Node.js | The 4 technologies powering this app |
+| **AWS** | Amazon Web Services | Amazon's cloud platform where we rent a server |
+| **EC2** | Elastic Compute Cloud | Our virtual Linux (Ubuntu) computer in the cloud |
+| **AMI** | Amazon Machine Image | The OS template (we pick Ubuntu) |
+| **LTS** | Long-Term Support | Stable version supported with updates for years |
+| **RSA** | Rivest–Shamir–Adleman | Encryption type used for our `.pem` login key |
+| **SSH** | Secure Shell | Secure way to control the EC2 server from PowerShell |
+| **IP / IPv4** | Internet Protocol (version 4) | The numeric address of your server (e.g. `13.234.56.78`) |
+| **HTTP / HTTPS** | HyperText Transfer Protocol (Secure) | Standard web traffic (Port 80 / encrypted Port 443) |
+| **SSL** | Secure Sockets Layer | Certificate needed for `https://` padlock |
+| **JWT** | JSON Web Token | Digital pass used to keep users logged in securely |
+| **CRUD** | Create, Read, Update, Delete | The 4 basic actions for blog posts |
+| **API** | Application Programming Interface | Backend URLs (`/api/...`) the frontend talks to |
+| **CORS** | Cross-Origin Resource Sharing | Browser rule that controls which URLs can call the API |
+| **PM2** | Process Manager 2 | Tool that keeps the Node.js backend running 24/7 |
+| **Nginx** | Engine-X | Web server that serves React and forwards `/api/` to Node |
+| **npm** | Node Package Manager | Tool used to install JavaScript libraries |
+| **DNS / SRV** | Domain Name System / Service Record | How your app finds your MongoDB Atlas address |
+| **URI** | Uniform Resource Identifier | Full connection link to MongoDB Atlas (`MONGO_URI`) |
+| **SPA** | Single-Page Application | React app where one `index.html` handles all routes |
+
 ---
 
 ## Features
@@ -104,6 +129,8 @@ Follow these steps in exact order. No prior AWS experience needed.
 
 ### Step 1: Allow EC2 to Connect to MongoDB Atlas (In Your Browser)
 
+*Why: By default, MongoDB Atlas blocks unknown servers for security. Whitelisting lets our EC2 server read and save blog data.*
+
 Before starting the app on EC2, make sure MongoDB Atlas allows incoming connections from your EC2 server:
 
 1. Go to [https://cloud.mongodb.com](https://cloud.mongodb.com) and sign in.
@@ -117,6 +144,8 @@ Before starting the app on EC2, make sure MongoDB Atlas allows incoming connecti
 ---
 
 ### Step 2: Launch an EC2 Instance in AWS (In Your Browser)
+
+*Why: This rents a free-tier virtual Ubuntu computer on AWS (Amazon Web Services) that stays online 24/7 to host our blog.*
 
 1. Log in to the [AWS Management Console](https://console.aws.amazon.com/).
 2. In the top search bar, type **EC2** and open it.
@@ -164,6 +193,8 @@ Before moving on, double-check that your instance's **Security Group** allows th
 
 ### Step 3: Connect to Your EC2 Instance (Using Antigravity IDE PowerShell Terminal)
 
+*Why: SSH (Secure Shell) logs you into the Ubuntu server remotely so you can install packages and run your app.*
+
 - **Where:** Local Windows PowerShell in **Antigravity IDE** (press ``Ctrl + ` ``)
 - **Path:** `C:\Users\sadiq\OneDrive\Desktop\Blog`
 
@@ -185,6 +216,8 @@ icacls "C:\Users\sadiq\OneDrive\Desktop\Blog\Blog.pem" /grant:r "$($env:USERNAME
 ---
 
 ### Step 4: Update Ubuntu and Install Git, Node.js, PM2, and Nginx
+
+*Why: A brand-new Ubuntu server is empty. Git downloads our code, Node.js runs the backend, PM2 keeps it running 24/7, and Nginx serves the website to visitors.*
 
 - **Where:** EC2 Ubuntu Terminal
 - **Path:** `/home/ubuntu` (any path works)
@@ -215,6 +248,8 @@ icacls "C:\Users\sadiq\OneDrive\Desktop\Blog\Blog.pem" /grant:r "$($env:USERNAME
 
 ### Step 5: Clone Your GitHub Repository
 
+*Why: This downloads your entire `Blog` project code from GitHub onto the EC2 server.*
+
 - **Where:** EC2 Ubuntu Terminal
 - **Path:** `/home/ubuntu`
 
@@ -229,6 +264,8 @@ You should see: `README.md  client  nginx  server`
 ---
 
 ### Step 6: Install Backend & Frontend Dependencies
+
+*Why: GitHub does not store `node_modules/`. This installs the libraries both apps need (`--omit=dev` skips dev-only tools like `nodemon` on the server).*
 
 - **Where:** EC2 Ubuntu Terminal
 - **Path:** `/home/ubuntu/Blog/server` (then `/home/ubuntu/Blog/client`)
@@ -247,6 +284,8 @@ You should see: `README.md  client  nginx  server`
 ---
 
 ### Step 7: Create the Backend `.env` File
+
+*Why: Secret values like your MongoDB password and `JWT_SECRET` are ignored by GitHub (`.gitignore`), so we add them directly on the server.*
 
 - **Where:** EC2 Ubuntu Terminal
 - **Path:** `/home/ubuntu/Blog/server`
@@ -276,6 +315,8 @@ You should see: `README.md  client  nginx  server`
 
 ### Step 8: Build the React Frontend
 
+*Why: Browsers cannot run raw `.jsx` source files. `npm run build` bundles them into fast static HTML/CSS/JS files inside `client/dist/`.*
+
 - **Where:** EC2 Ubuntu Terminal
 - **Path:** `/home/ubuntu/Blog/client`
 
@@ -289,6 +330,8 @@ You should see `index.html` and an `assets` folder.
 ---
 
 ### Step 9: Start the Backend with PM2
+
+*Why: If you ran `node server.js` directly, the backend would stop the moment you closed your terminal. PM2 (Process Manager 2) keeps it running in the background and restarts it if it crashes or the server reboots.*
 
 - **Where:** EC2 Ubuntu Terminal
 - **Path:** `/home/ubuntu/Blog/server`
@@ -319,6 +362,8 @@ PM2 will print a long command starting with `sudo env PATH=...`. **Copy and past
 ---
 
 ### Step 10: Configure Nginx
+
+*Why: Nginx listens on public Port `80`, serves your built React app from `client/dist`, and forwards `/api/` requests internally to your Node.js backend on Port `5000`.*
 
 - **Where:** EC2 Ubuntu Terminal
 - **Path:** Any path (we use full paths below)
